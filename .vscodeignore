@@ -4,9 +4,7 @@ tsconfig.json
 test/**
 smoketests/**
 .smoke/**
-.env
-.env.*
-!.env.example
+.env*
 *.pem
 *.key
 
