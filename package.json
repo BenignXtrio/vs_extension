@@ -1,0 +1,86 @@
+{
+  "name": "searcheek",
+  "displayName": "Searcheek",
+  "description": "Search and read public Searcheek use cases from VS Code.",
+  "version": "0.1.0",
+  "icon": "assets/new-logoo.png",
+  "publisher": "searcheek",
+  "homepage": "https://searcheek.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Asyncawait2344/ijtama.git",
+    "directory": "extensions/vscode"
+  },
+  "engines": { "vscode": "^1.106.0" },
+  "categories": ["AI", "Other"],
+  "keywords": ["searcheek", "mcp", "search", "knowledge", "copilot"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "searcheekBar", "title": "Searcheek", "icon": "media/searcheek.svg" }
+      ],
+      "secondarySidebar": [
+        { "id": "searcheekCode", "title": "Searcheek Code", "icon": "assets/new-logoo.png" }
+      ]
+    },
+    "views": {
+      "searcheekBar": [
+        { "id": "searcheek.home", "name": "Searcheek" }
+      ],
+      "searcheekCode": [
+        { "type": "webview", "id": "searcheek.code", "name": "Searcheek Code" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "searcheek.home",
+        "contents": "Ask Copilot Chat to search Searcheek.\n[Open Chat](command:workbench.action.chat.open)"
+      }
+    ],
+    "mcpServerDefinitionProviders": [{ "id": "searcheek", "label": "Searcheek" }],
+    "configuration": {
+      "title": "Searcheek",
+      "properties": {
+        "searcheek.serverUrl": {
+          "type": "string",
+          "scope": "machine",
+          "default": "https://searcheek.com/api/mcp",
+          "description": "Searcheek MCP server URL"
+        },
+        "searcheek.codeApiUrl": {
+          "type": "string",
+          "scope": "machine",
+          "default": "http://localhost:3001/api/code",
+          "description": "Local development API URL for Searcheek Code"
+        },
+        "searcheek.maxAgentSteps": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 5,
+          "maximum": 100,
+          "description": "Maximum agent actions per request. More steps can cost more."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node test/run-tests.cjs",
+    "smoke": "node smoketests/run.mjs",
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js && node scripts/copy-typescript-libs.cjs",
+    "vscode:prepublish": "npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "diff": "^10.0.1",
+    "typescript": "~5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.106.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.25.0",
+    "ovsx": "^1.4.0"
+  }
+}

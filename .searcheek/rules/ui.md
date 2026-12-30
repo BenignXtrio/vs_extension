@@ -1,0 +1,3 @@
+- Use Tailwind classes already common in this project.
+- Keep links, handlers and auth state when changing a layout.
+- Buttons need an accessible label.

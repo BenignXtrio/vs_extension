@@ -1,0 +1,3 @@
+- Use TypeScript. Avoid `any`.
+- Keep existing names, formatting and folder structure.
+- Every component, icon and hook used must be imported.
