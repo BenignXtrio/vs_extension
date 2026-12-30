@@ -69,6 +69,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node test/run-tests.cjs",
     "smoke": "node smoketests/run.mjs",
+    "security:audit": "npm audit --audit-level=high",
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js && node scripts/copy-typescript-libs.cjs",
     "vscode:prepublish": "npm run typecheck && npm run build"
   },
