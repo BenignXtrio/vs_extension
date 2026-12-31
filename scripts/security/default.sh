@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Package safety settings for the Searcheek web app and VS Code extension only.
+# Package safety settings for this project only.
 # Writes a .npmrc inside each project. Global npm settings are not changed.
 #
 #   ./harden-searcheek.sh [--audit] [project-folder ...]
 #
-# With no folders it uses the two Searcheek folders (Git Bash on Windows),
-# or the current folder if neither exists.
+# With no folders it uses the current folder.
 set -euo pipefail
 
 readonly SETTINGS=(
@@ -14,7 +13,6 @@ readonly SETTINGS=(
   'engine-strict=true'
   'audit-level=high'
 )
-readonly DEFAULT_PROJECTS=('/d/searcheek_with_landing' '/e/Tunip/extensions/vscode')
 
 warn() { printf 'warn: %s\n' "$*" >&2; }
 
@@ -29,12 +27,7 @@ for arg in "$@"; do
   esac
 done
 
-if ((${#projects[@]} == 0)); then
-  for dir in "${DEFAULT_PROJECTS[@]}"; do
-    [[ -d $dir ]] && projects+=("$dir")
-  done
-  ((${#projects[@]})) || projects=("$PWD")
-fi
+((${#projects[@]})) || projects=("$PWD")
 
 command -v npm >/dev/null 2>&1 || { warn 'npm is not installed'; exit 1; }
 

@@ -1,9 +1,9 @@
-# Package safety settings for the Searcheek web app and VS Code extension only.
+# Package safety settings for this project only.
 # Writes a .npmrc inside each project. Global npm settings are not changed.
 #
 # Run:  powershell -ExecutionPolicy Bypass -File .\harden-searcheek.ps1
 param(
-    [string[]]$Projects = @('D:\searcheek_with_landing', 'E:\Tunip\extensions\vscode'),
+    [string[]]$Projects = @((Get-Location).Path),
     [switch]$Audit
 )
 
