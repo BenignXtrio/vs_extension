@@ -5,6 +5,7 @@ import { createServerClient_ } from '@/app/lib/supabase-server'
 import { getValidAccessToken } from '@/lib/slack/getValidAccessToken'
 import { listChannels, listMessages } from '@/lib/slack-operations'
 import { logServerError } from '@/lib/safe-error'
+import { missingPermissions } from '@/lib/permissions/check'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -160,6 +161,8 @@ export async function POST(req: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const missing = await missingPermissions(user.id, ['slack.messages.read', 'slack.ai.process'])
+  if (missing.length) return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
 
   const body = await req.json().catch(() => ({ force: false }))
   const force = Boolean(body?.force)

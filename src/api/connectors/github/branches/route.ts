@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient_ } from '@/app/lib/supabase-server'
 import { GitHubApiError } from '@/lib/github/app'
 import { listBranches } from '@/lib/github/push'
+import { missingPermissions } from '@/lib/permissions/check'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,6 +10,8 @@ export async function GET(request: NextRequest) {
   const supabase = await createServerClient_()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const missing = await missingPermissions(user.id, ['github.repos.read'])
+  if (missing.length) return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
 
   const params = new URL(request.url).searchParams
   const rawInstallationId = params.get('installationId')

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { createServerClient_ } from '@/app/lib/supabase-server'
+import { missingPermissions } from '@/lib/permissions/check'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -26,6 +27,8 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser()
 
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const missing = await missingPermissions(user.id, ['gmail.messages.read', 'gmail.ai.process'])
+  if (missing.length) return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
 
   const payload = await req.json().catch(() => ({}))
   const emails: SummaryEmail[] = Array.isArray(payload?.emails) ? payload.emails : []

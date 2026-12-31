@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { createServerClient_ } from '@/app/lib/supabase-server'
 import { encrypt } from '@/lib/gmail/crypto'
+import { getGrants, grant } from '@/lib/permissions/store'
+import { DEFAULT_GRANTS } from '@/lib/permissions/catalog'
 
 export const runtime = 'nodejs'
 
@@ -112,6 +114,11 @@ export async function GET(req: NextRequest) {
     if (dbError) {
       console.error('[gmail-callback] db error:', dbError)
       throw dbError
+    }
+
+    const grants = await getGrants(user.id)
+    if (grants.size === 0 || grants.has('gmail.connect')) {
+      await grant(user.id, DEFAULT_GRANTS.gmail)
     }
 
     const response = NextResponse.redirect(new URL('/settings?gmail=connected', req.url))

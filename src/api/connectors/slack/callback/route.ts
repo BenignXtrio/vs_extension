@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { createServerClient_ } from '@/app/lib/supabase-server'
 import { encrypt } from '@/lib/gmail/crypto'
+import { DEFAULT_GRANTS } from '@/lib/permissions/catalog'
+import { getGrants, grant } from '@/lib/permissions/store'
 
 export const runtime = 'nodejs'
 
@@ -56,6 +58,11 @@ export async function GET(req: NextRequest) {
     // Redirect to login if not authenticated
     if (!user) {
       return NextResponse.redirect(new URL('/auth/login', req.url))
+    }
+
+    const grants = await getGrants(user.id)
+    if (grants.size > 0 && !grants.has('slack.connect')) {
+      return NextResponse.json({ error: 'Denied', missing: ['slack.connect'] }, { status: 403 })
     }
 
     // No code = first step of OAuth flow, redirect to Slack authorization
@@ -140,6 +147,11 @@ export async function GET(req: NextRequest) {
     if (dbError) {
       console.error('[slack-callback] database error:', dbError)
       return NextResponse.redirect(new URL('/settings?slack=error&reason=database_error', req.url))
+    }
+
+    const grants = await getGrants(user.id)
+    if (grants.size === 0 || grants.has('slack.connect')) {
+      await grant(user.id, DEFAULT_GRANTS.slack)
     }
 
     // Success - redirect with success message and clear state cookie

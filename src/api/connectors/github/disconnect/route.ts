@@ -8,6 +8,7 @@ import {
   githubHeaders,
   invalidateInstallationToken,
 } from '@/lib/github/app'
+import { missingPermissions } from '@/lib/permissions/check'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
   const supabase = await createServerClient_()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const missing = await missingPermissions(user.id, ['github.disconnect'])
+  if (missing.length) return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })

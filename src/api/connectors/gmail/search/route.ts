@@ -5,6 +5,7 @@ import { getValidAccessToken } from '@/lib/gmail/getValidAccessToken'
 import { GmailApiError, listMessages, getEmails } from '@/lib/gmail-email-operations'
 import { composeSearch, resolveScopes, ScopeError, type GmailSearchRequest, type ResolvedScopes } from '@/lib/gmail-scoped-tools'
 import { buildScopedModelQuery } from '@/lib/gmail-scoped-tools/model-query'
+import { missingPermissions } from '@/lib/permissions/check'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -159,6 +160,12 @@ export async function POST(req: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  const missing = await missingPermissions(user.id, [
+    'gmail.messages.search',
+    'gmail.messages.read',
+    'gmail.ai.process',
+  ])
+  if (missing.length) return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
 
   const { question, scopes } = await req.json()
   if (!question || typeof question !== 'string' || !question.trim()) {

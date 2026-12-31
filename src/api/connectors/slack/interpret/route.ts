@@ -22,6 +22,7 @@ import {
   SlackOperationError,
   SlackPermissionError,
 } from '@/lib/slack-operations'
+import { missingPermissions } from '@/lib/permissions/check'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -154,6 +155,10 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+    const missing = await missingPermissions(user.id, ['slack.messages.read', 'slack.ai.process'])
+    if (missing.length) {
+      return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
     }
 
     const body = await request.json().catch(() => null)

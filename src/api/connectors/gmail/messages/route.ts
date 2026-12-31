@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient_ } from '@/app/lib/supabase-server'
 import { getGmailConnection, buildGmailClient } from '@/lib/gmail/client'
 import { extractMessageBody, getHeader } from '@/lib/gmail/extract'
+import { missingPermissions } from '@/lib/permissions/check'
 
 export async function GET(request: NextRequest) {
   const supabase = await createServerClient_()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const missing = await missingPermissions(user.id, ['gmail.messages.read'])
+  if (missing.length) return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
   const params = new URL(request.url).searchParams
   const connectionId = params.get('connectionId')
   if (!connectionId) return NextResponse.json({ error: 'connectionId is required' }, { status: 400 })

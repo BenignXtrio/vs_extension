@@ -10,6 +10,8 @@ import {
   SlackOperationError,
   SlackPermissionError,
 } from '@/lib/slack-operations'
+import { missingPermissions } from '@/lib/permissions/check'
+import { runTool } from '@/lib/tools/run'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -51,6 +53,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'action is required and must be a string' }, { status: 400 })
     }
 
+    const actionPermissions: Record<string, readonly ('slack.scheduled_messages.manage' | 'slack.channels.manage' | 'slack.messages.send')[]> = {
+      delete_scheduled_message: ['slack.scheduled_messages.manage'],
+      create_channel: ['slack.channels.manage'],
+      archive_channel: ['slack.channels.manage'],
+      send_message: ['slack.messages.send'],
+    }
+    const needed = actionPermissions[action]
+    if (!needed) return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 })
+    const missing = await missingPermissions(user.id, needed)
+    if (missing.length) return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
+
     // Get valid Slack access token
     const tokenResult = await getValidAccessToken(user.id, supabase)
     if (!tokenResult.ok) {
@@ -76,7 +89,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'send_message') {
-      return handleSendMessage(accessToken, channel, text)
+      return handleSendMessage(user.id, channel, text, typeof body.approval === 'string' ? body.approval : undefined)
     }
 
     // Unknown action
@@ -166,9 +179,10 @@ async function handleArchiveChannel(
 }
 
 async function handleSendMessage(
-  accessToken: string,
+  userId: string,
   channel: string | undefined,
-  text: string | undefined
+  text: string | undefined,
+  approval: string | undefined,
 ): Promise<NextResponse> {
   try {
     // Validate required parameters
@@ -180,17 +194,16 @@ async function handleSendMessage(
       return NextResponse.json({ error: 'text is required and must be non-empty' }, { status: 400 })
     }
 
-    // Send the message
-    const result = await sendMessage(accessToken, channel.trim(), text.trim())
-
-    return NextResponse.json({
-      success: true,
-      message: 'Message sent successfully',
-      messageInfo: {
-        channelId: result.channelId,
-        timestamp: result.ts,
-      },
-    })
+    const result = await runTool(
+      userId,
+      'slack_send_message',
+      { channelId: channel.trim(), text: text.trim() },
+      approval,
+    )
+    const status =
+      result.status === 'denied' ? 403 :
+      result.status === 'error' ? result.code : 200
+    return NextResponse.json(result, { status })
   } catch (error) {
     console.error('[slack-confirm-action] send_message error:', error)
     return handleError(error)

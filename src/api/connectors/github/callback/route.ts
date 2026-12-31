@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient_ } from '@/app/lib/supabase-server'
 import { GITHUB_API, githubHeaders } from '@/lib/github/app'
+import { DEFAULT_GRANTS } from '@/lib/permissions/catalog'
+import { getGrants, grant } from '@/lib/permissions/store'
 
 export const dynamic = 'force-dynamic'
 
@@ -47,6 +49,10 @@ export async function GET(request: NextRequest) {
   const supabase = await createServerClient_()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.redirect(new URL('/auth/login', request.url))
+  const grantsBeforeConnect = await getGrants(user.id)
+  if (grantsBeforeConnect.size > 0 && !grantsBeforeConnect.has('github.connect')) {
+    return fail(request, 'connect_permission_revoked')
+  }
 
   try {
     const clientId = process.env.GITHUB_CLIENT_ID
@@ -97,6 +103,11 @@ export async function GET(request: NextRequest) {
       )
 
     if (error) throw error
+
+    const grants = await getGrants(user.id)
+    if (grants.size === 0 || grants.has('github.connect')) {
+      await grant(user.id, DEFAULT_GRANTS.github)
+    }
 
     return NextResponse.redirect(new URL('/settings?github_connected=true', request.url))
   } catch (error) {

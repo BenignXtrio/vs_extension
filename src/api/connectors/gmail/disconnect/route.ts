@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient_ } from '@/app/lib/supabase-server'
 import { decrypt } from '@/lib/gmail/crypto'
+import { missingPermissions } from '@/lib/permissions/check'
 
 export async function POST(req: NextRequest) {
   const supabase = await createServerClient_()
@@ -10,6 +11,10 @@ export async function POST(req: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  const missing = await missingPermissions(user.id, ['gmail.disconnect'])
+  if (missing.length) {
+    return NextResponse.json({ error: 'Denied', missing }, { status: 403 })
   }
 
   const { connectionId } = await req.json()
