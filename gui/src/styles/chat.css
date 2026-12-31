@@ -1,0 +1,4 @@
+.message-list { display: flex; flex-direction: column; gap: 8px; }
+.message-bubble { border-radius: 12px; padding: 8px; background: #25272d; }
+.message-bubble.user { align-self: flex-end; }
+.chat-notice { color: #9ca3af; }

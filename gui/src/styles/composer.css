@@ -1,0 +1,4 @@
+.prompt-input { width: 100%; min-height: 72px; }
+.icon-button, .send-button, .stop-button { border-radius: 10px; padding: 8px 12px; }
+.send-button { background: #2563eb; color: white; }
+.stop-button { background: #dc2626; color: white; }

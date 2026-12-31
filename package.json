@@ -11,26 +11,55 @@
     "url": "https://github.com/Asyncawait2344/ijtama.git",
     "directory": "extensions/vscode"
   },
-  "engines": { "vscode": "^1.106.0", "npm": ">=11.10" },
-  "categories": ["AI", "Other"],
-  "keywords": ["searcheek", "mcp", "search", "knowledge", "copilot"],
+  "engines": {
+    "vscode": "^1.106.0",
+    "npm": ">=11.10"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "searcheek",
+    "mcp",
+    "search",
+    "knowledge",
+    "copilot"
+  ],
   "main": "./dist/extension.js",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "viewsContainers": {
       "activitybar": [
-        { "id": "searcheekBar", "title": "Searcheek", "icon": "media/searcheek.svg" }
+        {
+          "id": "searcheekBar",
+          "title": "Searcheek",
+          "icon": "media/searcheek.svg"
+        }
       ],
       "secondarySidebar": [
-        { "id": "searcheekCode", "title": "Searcheek Code", "icon": "assets/new-logoo.png" }
+        {
+          "id": "searcheekCode",
+          "title": "Searcheek Code",
+          "icon": "assets/new-logoo.png"
+        }
       ]
     },
     "views": {
       "searcheekBar": [
-        { "id": "searcheek.home", "name": "Searcheek" }
+        {
+          "id": "searcheek.home",
+          "name": "Searcheek"
+        }
       ],
       "searcheekCode": [
-        { "type": "webview", "id": "searcheek.code", "name": "Searcheek Code" }
+        {
+          "type": "webview",
+          "id": "searcheek.code",
+          "name": "Searcheek Code"
+        }
       ]
     },
     "viewsWelcome": [
@@ -39,7 +68,12 @@
         "contents": "Ask Copilot Chat to search Searcheek.\n[Open Chat](command:workbench.action.chat.open)"
       }
     ],
-    "mcpServerDefinitionProviders": [{ "id": "searcheek", "label": "Searcheek" }],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "searcheek",
+        "label": "Searcheek"
+      }
+    ],
     "configuration": {
       "title": "Searcheek",
       "properties": {
@@ -74,11 +108,20 @@
     "vscode:prepublish": "npm run typecheck && npm run build"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "diff": "10.0.1",
-    "typescript": "5.9.3"
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "typescript": "5.9.3",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@types/vscode": "1.106.1",
     "@vscode/vsce": "4.1.1",
     "esbuild": "0.25.12",

@@ -4,6 +4,10 @@
     "module": "Node16",
     "strict": true,
     "types": ["node", "vscode"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    },
     "skipLibCheck": true
   },
   "include": ["src", "smoketests"]

@@ -1,0 +1,5 @@
+.app-shell { min-height: 100vh; display: grid; grid-template-columns: 280px 1fr; gap: 12px; }
+.app-sidebar, .app-workspace { display: flex; flex-direction: column; gap: 12px; }
+.panel, .composer, .ui-card { border: 1px solid #30343b; border-radius: 12px; padding: 12px; background: #17181c; }
+.composer { margin-top: auto; display: flex; gap: 8px; }
+.composer textarea { flex: 1; min-height: 72px; }

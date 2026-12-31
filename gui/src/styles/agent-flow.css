@@ -1,0 +1,4 @@
+.flow-panel { display: grid; gap: 8px; }
+.step-item { display: flex; gap: 8px; }
+.thinking-block { color: #9ca3af; }
+.tool-call { background: #25272d; padding: 4px 6px; border-radius: 6px; }

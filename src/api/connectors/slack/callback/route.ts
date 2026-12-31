@@ -60,8 +60,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.redirect(new URL('/auth/login', req.url))
     }
 
-    const grants = await getGrants(user.id)
-    if (grants.size > 0 && !grants.has('slack.connect')) {
+    const existingGrants = await getGrants(user.id)
+    if (existingGrants.size > 0 && !existingGrants.has('slack.connect')) {
       return NextResponse.json({ error: 'Denied', missing: ['slack.connect'] }, { status: 403 })
     }
 

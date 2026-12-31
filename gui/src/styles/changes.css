@@ -1,0 +1,4 @@
+.diff-view { overflow: auto; }
+.file-change { display: flex; gap: 8px; }
+.primary-button { background: #2563eb; color: white; border-radius: 8px; }
+.secondary-button { background: #30343b; border-radius: 8px; }
